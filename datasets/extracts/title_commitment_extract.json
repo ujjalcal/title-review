@@ -1,0 +1,16 @@
+[
+  {
+    "extract_id": "TCEXT-2002",
+    "commitment_doc_id": "TCDOC-2002",
+    "loan_id": "LN-1002",
+    "commitment_id": "TC-2002",
+    "commitment_date": "2026-01-06",
+    "property_address": "123 Main St, Anytown, NJ 07001",
+    "owners_policy_amount": 1600000,
+    "loan_policy_amount": 90000,
+    "confidence": {
+      "owners_policy_amount": 0.92,
+      "loan_policy_amount": 0.88
+    }
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "cure_id": "CURE-0001",
+    "loan_id": "LN-1002",
+    "commitment_id": "TC-2002",
+    "linked_exception_id": "TCE-0001",
+    "cure_type": "CoverageUpdateRequest",
+    "priority": "HIGH",
+    "status": "new",
+    "requested_action": "Increase Loan (Lender's) Policy Amount to at least the original principal amount.",
+    "current_amount": 90000,
+    "target_amount": 100000,
+    "message_to_provider": "Please revise the title commitment to reflect a Loan (Lender's) Policy amount of at least $100,000. Current Loan Policy amount is $90,000, which is less than the original principal amount.",
+    "created_at": "2026-01-08T20:15:05-05:00"
+  }
+]

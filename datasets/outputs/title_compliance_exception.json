@@ -1,0 +1,20 @@
+[
+  {
+    "exception_id": "TCE-0001",
+    "loan_id": "LN-1002",
+    "commitment_id": "TC-2002",
+    "rule_run_id": "RR-20260108-01",
+    "rule_id": "RULE-TITLE-001",
+    "exception_category": "TitleInsuranceCoverage",
+    "severity": "HIGH",
+    "status": "open",
+    "requirement_id": "SGR-001",
+    "requirement_text": "The amount of title insurance coverage must at least equal the original principal amount of the loan.",
+    "observations": {
+      "original_principal_amount": 100000,
+      "loan_policy_amount": 90000
+    },
+    "delta": -10000,
+    "created_at": "2026-01-08T20:15:01-05:00"
+  }
+]

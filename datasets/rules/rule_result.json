@@ -1,0 +1,16 @@
+[
+  {
+    "rule_run_id": "RR-20260108-01",
+    "rule_id": "RULE-TITLE-001",
+    "loan_id": "LN-1002",
+    "commitment_id": "TC-2002",
+    "pass_fail": "FAIL",
+    "evidence": {
+      "original_principal_amount": 100000,
+      "loan_policy_amount": 90000,
+      "operator": ">=",
+      "delta": -10000
+    },
+    "requires_human_review": true
+  }
+]

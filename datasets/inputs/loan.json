@@ -1,0 +1,12 @@
+[
+  {
+    "loan_id": "LN-1002",
+    "investor": "FannieMae",
+    "loan_type": "Conventional",
+    "loan_purpose": "Purchase",
+    "original_principal_amount": 100000,
+    "note_date": "2026-01-05",
+    "property_address": "123 Main St, Anytown, NJ 07001",
+    "lender_name": "Sample Lender"
+  }
+]

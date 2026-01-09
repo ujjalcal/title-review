@@ -1,0 +1,153 @@
+{
+  "datasets": {
+    "Loan": {
+      "description": "Core loan data from LOS / MISMO / ULAD feed",
+      "primary_key": "loan_id",
+      "foreign_keys": [],
+      "columns": {
+        "loan_id": {"type": "string", "required": true, "description": "Unique loan identifier"},
+        "investor": {"type": "string", "required": true, "description": "Investor name (e.g., FannieMae, FreddieMac)"},
+        "loan_type": {"type": "string", "required": true, "description": "Loan type (e.g., Conventional, FHA, VA)"},
+        "loan_purpose": {"type": "string", "required": true, "description": "Purpose of loan (e.g., Purchase, Refinance)"},
+        "original_principal_amount": {"type": "number", "required": true, "description": "Original principal amount in dollars"},
+        "note_date": {"type": "date", "required": true, "description": "Date of the note (YYYY-MM-DD)"},
+        "property_address": {"type": "string", "required": true, "description": "Full property address"},
+        "lender_name": {"type": "string", "required": true, "description": "Name of the lender"}
+      }
+    },
+    "TitleCommitmentDocument": {
+      "description": "Uploaded title commitment PDF metadata",
+      "primary_key": "commitment_doc_id",
+      "foreign_keys": ["loan_id"],
+      "columns": {
+        "commitment_doc_id": {"type": "string", "required": true, "description": "Unique document identifier"},
+        "loan_id": {"type": "string", "required": true, "description": "Reference to Loan.loan_id"},
+        "file_name": {"type": "string", "required": true, "description": "Name of the uploaded file"},
+        "source_system": {"type": "string", "required": true, "description": "System that provided the document"},
+        "received_at": {"type": "datetime", "required": true, "description": "ISO 8601 timestamp when document was received"}
+      }
+    },
+    "SellingGuideRequirement": {
+      "description": "Curated requirement chunks from Selling Guide",
+      "primary_key": "requirement_id",
+      "foreign_keys": [],
+      "columns": {
+        "requirement_id": {"type": "string", "required": true, "description": "Unique requirement identifier"},
+        "source_document": {"type": "string", "required": true, "description": "Source document name"},
+        "section": {"type": "string", "required": true, "description": "Section within the source document"},
+        "requirement_text": {"type": "string", "required": true, "description": "Full text of the requirement"},
+        "effective_date": {"type": "date", "required": true, "description": "Date requirement became effective"}
+      }
+    },
+    "RuleProposal": {
+      "description": "Rule definitions derived from selling guide requirements",
+      "primary_key": "rule_id",
+      "foreign_keys": ["requirement_id"],
+      "columns": {
+        "rule_id": {"type": "string", "required": true, "description": "Unique rule identifier"},
+        "rule_name": {"type": "string", "required": true, "description": "Human-readable rule name"},
+        "requirement_id": {"type": "string", "required": true, "description": "Reference to SellingGuideRequirement.requirement_id"},
+        "applicability": {"type": "object", "required": true, "description": "Conditions when rule applies (investor, loan_type)"},
+        "inputs": {"type": "array", "required": true, "description": "List of input fields required for rule evaluation"},
+        "logic": {"type": "string", "required": true, "description": "Boolean expression for rule logic"},
+        "failure_condition": {"type": "string", "required": true, "description": "Condition that triggers failure"},
+        "status": {"type": "string", "required": true, "description": "Rule status (active, inactive, draft)"},
+        "version": {"type": "string", "required": true, "description": "Rule version number"}
+      }
+    },
+    "TitleCommitmentExtract": {
+      "description": "Raw extracted fields from title commitment PDF with confidence scores",
+      "primary_key": "extract_id",
+      "foreign_keys": ["commitment_doc_id", "loan_id"],
+      "columns": {
+        "extract_id": {"type": "string", "required": true, "description": "Unique extract identifier"},
+        "commitment_doc_id": {"type": "string", "required": true, "description": "Reference to TitleCommitmentDocument.commitment_doc_id"},
+        "loan_id": {"type": "string", "required": true, "description": "Reference to Loan.loan_id"},
+        "commitment_id": {"type": "string", "required": true, "description": "Title commitment ID from document"},
+        "commitment_date": {"type": "date", "required": true, "description": "Date of the commitment"},
+        "property_address": {"type": "string", "required": true, "description": "Property address from document"},
+        "owners_policy_amount": {"type": "number", "required": true, "description": "Owner's policy coverage amount"},
+        "loan_policy_amount": {"type": "number", "required": true, "description": "Loan (Lender's) policy coverage amount"},
+        "confidence": {"type": "object", "required": true, "description": "Confidence scores per extracted field"}
+      }
+    },
+    "TitleCommitmentStructured": {
+      "description": "Normalized and rule-ready title commitment data",
+      "primary_key": "commitment_id",
+      "foreign_keys": ["loan_id"],
+      "columns": {
+        "loan_id": {"type": "string", "required": true, "description": "Reference to Loan.loan_id"},
+        "commitment_id": {"type": "string", "required": true, "description": "Unique commitment identifier"},
+        "commitment_date": {"type": "date", "required": true, "description": "Date of the commitment"},
+        "property_address": {"type": "string", "required": true, "description": "Normalized property address"},
+        "owners_policy_amount": {"type": "number", "required": true, "description": "Owner's policy coverage amount"},
+        "loan_policy_amount": {"type": "number", "required": true, "description": "Loan (Lender's) policy coverage amount"},
+        "status": {"type": "string", "required": true, "description": "Processing status (ready, pending_qc, failed)"}
+      }
+    },
+    "RuleRun": {
+      "description": "Batch metadata for rule execution runs",
+      "primary_key": "rule_run_id",
+      "foreign_keys": [],
+      "columns": {
+        "rule_run_id": {"type": "string", "required": true, "description": "Unique run identifier"},
+        "run_at": {"type": "datetime", "required": true, "description": "ISO 8601 timestamp of run execution"},
+        "rule_set": {"type": "string", "required": true, "description": "Name of the rule set executed"},
+        "status": {"type": "string", "required": true, "description": "Run status (completed, failed, running)"}
+      }
+    },
+    "RuleResult": {
+      "description": "Per-loan per-rule evaluation results",
+      "primary_key": ["rule_run_id", "rule_id", "loan_id"],
+      "foreign_keys": ["rule_run_id", "rule_id", "loan_id", "commitment_id"],
+      "columns": {
+        "rule_run_id": {"type": "string", "required": true, "description": "Reference to RuleRun.rule_run_id"},
+        "rule_id": {"type": "string", "required": true, "description": "Reference to RuleProposal.rule_id"},
+        "loan_id": {"type": "string", "required": true, "description": "Reference to Loan.loan_id"},
+        "commitment_id": {"type": "string", "required": true, "description": "Reference to TitleCommitmentStructured.commitment_id"},
+        "pass_fail": {"type": "string", "required": true, "description": "Result (PASS, FAIL)"},
+        "evidence": {"type": "object", "required": true, "description": "Evidence object with values used in evaluation"},
+        "requires_human_review": {"type": "boolean", "required": true, "description": "Flag indicating if human review is needed"}
+      }
+    },
+    "TitleComplianceException": {
+      "description": "Auditable compliance exceptions from failed rules",
+      "primary_key": "exception_id",
+      "foreign_keys": ["loan_id", "commitment_id", "rule_id", "rule_run_id", "requirement_id"],
+      "columns": {
+        "exception_id": {"type": "string", "required": true, "description": "Unique exception identifier"},
+        "loan_id": {"type": "string", "required": true, "description": "Reference to Loan.loan_id"},
+        "commitment_id": {"type": "string", "required": true, "description": "Reference to TitleCommitmentStructured.commitment_id"},
+        "rule_run_id": {"type": "string", "required": true, "description": "Reference to RuleRun.rule_run_id"},
+        "rule_id": {"type": "string", "required": true, "description": "Reference to RuleProposal.rule_id"},
+        "exception_category": {"type": "string", "required": true, "description": "Category of the exception"},
+        "severity": {"type": "string", "required": true, "description": "Severity level (HIGH, MEDIUM, LOW)"},
+        "status": {"type": "string", "required": true, "description": "Exception status (open, closed, escalated)"},
+        "requirement_id": {"type": "string", "required": true, "description": "Reference to SellingGuideRequirement.requirement_id"},
+        "requirement_text": {"type": "string", "required": true, "description": "Full requirement text for audit"},
+        "observations": {"type": "object", "required": true, "description": "Observed values that caused the exception"},
+        "delta": {"type": "number", "required": true, "description": "Numeric delta/gap from requirement"},
+        "created_at": {"type": "datetime", "required": true, "description": "ISO 8601 timestamp when exception was created"}
+      }
+    },
+    "TitleCure": {
+      "description": "Operational cure requests for resolving exceptions",
+      "primary_key": "cure_id",
+      "foreign_keys": ["linked_exception_id", "loan_id", "commitment_id"],
+      "columns": {
+        "cure_id": {"type": "string", "required": true, "description": "Unique cure identifier"},
+        "loan_id": {"type": "string", "required": true, "description": "Reference to Loan.loan_id"},
+        "commitment_id": {"type": "string", "required": true, "description": "Reference to TitleCommitmentStructured.commitment_id"},
+        "linked_exception_id": {"type": "string", "required": true, "description": "Reference to TitleComplianceException.exception_id"},
+        "cure_type": {"type": "string", "required": true, "description": "Type of cure action"},
+        "priority": {"type": "string", "required": true, "description": "Priority level (HIGH, MEDIUM, LOW)"},
+        "status": {"type": "string", "required": true, "description": "Cure status (new, in_progress, resolved, escalated)"},
+        "requested_action": {"type": "string", "required": true, "description": "Description of the requested action"},
+        "current_amount": {"type": "number", "required": false, "description": "Current value (if applicable)"},
+        "target_amount": {"type": "number", "required": false, "description": "Target value to meet requirement"},
+        "message_to_provider": {"type": "string", "required": true, "description": "Message to send to title provider"},
+        "created_at": {"type": "datetime", "required": true, "description": "ISO 8601 timestamp when cure was created"}
+      }
+    }
+  }
+}

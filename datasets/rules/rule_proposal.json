@@ -1,0 +1,19 @@
+[
+  {
+    "rule_id": "RULE-TITLE-001",
+    "rule_name": "Title Insurance Coverage >= Original Principal Amount",
+    "requirement_id": "SGR-001",
+    "applicability": {
+      "investor": ["FannieMae"],
+      "loan_type": ["Conventional"]
+    },
+    "inputs": [
+      "Loan.original_principal_amount",
+      "TitleCommitmentStructured.loan_policy_amount"
+    ],
+    "logic": "TitleCommitmentStructured.loan_policy_amount >= Loan.original_principal_amount",
+    "failure_condition": "TitleCommitmentStructured.loan_policy_amount < Loan.original_principal_amount",
+    "status": "active",
+    "version": "1.0"
+  }
+]
